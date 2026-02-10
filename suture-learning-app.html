@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SutureMed - App d'Aprenentatge de Sutures amb IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5364 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5364 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #495057;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            min-width: 150px;
+        }
+
+        .nav-tab:hover {
+            background: #e9ecef;
+        }
+
+        .nav-tab.active {
+            color: #1e3a5f;
+            border-bottom-color: #1e3a5f;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tutorial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .tutorial-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .tutorial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: #1e3a5f;
+        }
+
+        .tutorial-card h3 {
+            color: #1e3a5f;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .tutorial-card p {
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .difficulty.basic { background: #d4edda; color: #155724; }
+        .difficulty.intermediate { background: #d1ecf1; color: #0c5460; }
+        .difficulty.advanced { background: #d6d8db; color: #383d41; }
+
+        .camera-section {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .video-container {
+            position: relative;
+            max-width: 640px;
+            margin: 20px auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        #videoElement {
+            width: 100%;
+            display: block;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5364 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(30, 58, 95, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .feedback-box {
+            background: #f8f9fa;
+            border-left: 4px solid #1e3a5f;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .feedback-box h3 {
+            color: #1e3a5f;
+            margin-bottom: 10px;
+        }
+
+        .score-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .score-item {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5364 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .score-item h4 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .score-item p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .step-by-step {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .step {
+            display: flex;
+            align-items: start;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .step:last-child {
+            border-bottom: none;
+        }
+
+        .step-number {
+            background: #1e3a5f;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        .progress-tracker {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .progress-bar-container {
+            background: #e9ecef;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5364 100%);
+            height: 100%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .achievement {
+            display: inline-block;
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+            border-radius: 10px;
+            padding: 10px 20px;
+            margin: 10px;
+            font-weight: 600;
+            color: #0c5460;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .ai-analysis {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5364 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .ai-analysis h3 {
+            margin-bottom: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1e3a5f;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .tutorial-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tab {
+                font-size: 0.9em;
+                padding: 15px 10px;
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 SutureMed AI</h1>
+            <p>Plataforma Intel·ligent d'Aprenentatge de Sutures per a Estudiants de Medicina</p>
+            <div style="background: rgba(255, 255, 255, 0.2); padding: 10px; border-radius: 8px; margin-top: 15px; font-size: 0.9em;">
+                ⚠️ <strong>Prototip en Desenvolupament:</strong> Les avaluacions actuals són simulades. Per IA real, cal implementar el backend amb models entrenats.
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('tutorials')">📚 Tutorials</button>
+            <button class="nav-tab" onclick="showTab('practice')">📹 Pràctica amb Càmera</button>
+            <button class="nav-tab" onclick="showTab('assessment')">✅ Avaluació IA</button>
+            <button class="nav-tab" onclick="showTab('progress')">📊 El Meu Progrés</button>
+        </div>
+
+        <!-- TUTORIALS TAB -->
+        <div id="tutorials" class="tab-content active">
+            <h2 style="margin-bottom: 20px;">Tutorials Interactius de Sutures</h2>
+            
+            <div class="alert alert-info">
+                💡 <strong>Consell:</strong> Comença pels tutorials bàsics i avança progressivament. Cada tutorial inclou vídeos, explicacions detallades i checkpoints d'aprenentatge.
+            </div>
+
+            <div class="tutorial-grid">
+                <div class="tutorial-card" onclick="loadTutorial('simple-interrupted')">
+                    <h3>🧵 Sutura Simple Interrompuda</h3>
+                    <p>La tècnica més bàsica i fonamental. Aprèn a fer punts individuals amb node instrument.</p>
+                    <span class="difficulty basic">Bàsic</span>
+                </div>
+
+                <div class="tutorial-card" onclick="loadTutorial('continuous')">
+                    <h3>➰ Sutura Contínua</h3>
+                    <p>Tècnica eficient per tancar incisions llargues amb un sol fil continu.</p>
+                    <span class="difficulty basic">Bàsic</span>
+                </div>
+
+                <div class="tutorial-card" onclick="loadTutorial('vertical-mattress')">
+                    <h3>⬆️ Sutura de Matalàs Vertical</h3>
+                    <p>Proporciona eversió dels teixits i major resistència. Ideal per pell gruixuda.</p>
+                    <span class="difficulty intermediate">Intermedi</span>
+                </div>
+
+                <div class="tutorial-card" onclick="loadTutorial('horizontal-mattress')">
+                    <h3>↔️ Sutura de Matalàs Horitzontal</h3>
+                    <p>Excel·lent per afrontar teixits sota tensió i millorar la cicatrització.</p>
+                    <span class="difficulty intermediate">Intermedi</span>
+                </div>
+
+                <div class="tutorial-card" onclick="loadTutorial('subcuticular')">
+                    <h3>🎨 Sutura Intradèrmica</h3>
+                    <p>Resultat estètic òptim sense marques externes. Tècnica avançada de tancament.</p>
+                    <span class="difficulty advanced">Avançat</span>
+                </div>
+
+                <div class="tutorial-card" onclick="loadTutorial('knot-tying')">
+                    <h3>🪢 Tècniques de Nusos</h3>
+                    <p>Domini dels nodes quirúrgics: node quadrat, node de cirurgià i tècnica instrumental.</p>
+                    <span class="difficulty basic">Bàsic</span>
+                </div>
+            </div>
+
+            <div id="tutorial-detail" style="display: none; margin-top: 30px;">
+                <div class="step-by-step">
+                    <h2 id="tutorial-title">Sutura Simple Interrompuda</h2>
+                    
+                    <div class="alert alert-warning">
+                        ⚠️ Abans de començar, assegura't de tenir el material preparat: portaagulles, pinces, tisores, fil de sutura i model de pràctica.
+                    </div>
+
+                    <div id="steps-container"></div>
+
+                    <div style="margin-top: 30px; text-align: center;">
+                        <button class="btn btn-primary" onclick="startPractice()">Començar Pràctica amb Càmera</button>
+                        <button class="btn btn-secondary" onclick="closeTutorial()">Tornar als Tutorials</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRACTICE TAB -->
+        <div id="practice" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Pràctica amb Reconeixement per Càmera</h2>
+            
+            <div class="alert alert-info">
+                📹 <strong>Com funciona:</strong> Activa la càmera per gravar la teva pràctica. La nostra IA analitzarà els teus moviments en temps real i et donarà feedback immediat.
+            </div>
+
+            <div class="camera-section">
+                <div class="video-container" id="videoContainer" style="display: none;">
+                    <video id="videoElement" autoplay playsinline></video>
+                    <canvas id="overlayCanvas" class="camera-overlay"></canvas>
+                </div>
+
+                <div id="cameraControls">
+                    <button class="btn btn-primary" onclick="startCamera()">📹 Activar Càmera</button>
+                    <button class="btn btn-success" id="recordBtn" onclick="toggleRecording()" style="display: none;">⏺️ Començar Gravació</button>
+                    <button class="btn btn-secondary" id="stopCameraBtn" onclick="stopCamera()" style="display: none;">⏹️ Aturar Càmera</button>
+                </div>
+
+                <div id="recordingStatus" style="display: none; margin: 20px 0;">
+                    <div class="alert alert-warning">
+                        🔴 <strong>Gravant...</strong> La IA està analitzant els teus moviments
+                    </div>
+                </div>
+
+                <div id="liveAnalysis" style="display: none;">
+                    <div class="ai-analysis">
+                        <h3>🤖 Anàlisi en Temps Real</h3>
+                        <div id="liveDetections">
+                            <p>✓ Detecció de mans: Activa</p>
+                            <p>✓ Seguiment d'instruments: Actiu</p>
+                            <p>✓ Reconeixement de tècnica: Simple Interrompuda</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ASSESSMENT TAB -->
+        <div id="assessment" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Avaluació Automàtica amb IA</h2>
+            
+            <div class="alert alert-info">
+                🎯 <strong>Avaluació Intel·ligent:</strong> Puja un vídeo de la teva pràctica i rep un feedback detallat basat en múltiples criteris d'avaluació professionals.
+            </div>
+
+            <div style="text-align: center; margin: 30px 0;">
+                <input type="file" id="videoUpload" accept="video/*" style="display: none;" onchange="analyzeVideo()">
+                <button class="btn btn-primary" onclick="document.getElementById('videoUpload').click()">
+                    📤 Pujar Vídeo per Avaluar
+                </button>
+            </div>
+
+            <div id="assessmentResults" style="display: none;">
+                <h3 style="margin-bottom: 20px;">Resultats de l'Avaluació</h3>
+
+                <div class="score-display">
+                    <div class="score-item">
+                        <h4 id="overallScore">85</h4>
+                        <p>Puntuació Global</p>
+                    </div>
+                    <div class="score-item">
+                        <h4 id="techniqueScore">88</h4>
+                        <p>Tècnica</p>
+                    </div>
+                    <div class="score-item">
+                        <h4 id="precisionScore">82</h4>
+                        <p>Precisió</p>
+                    </div>
+                    <div class="score-item">
+                        <h4 id="speedScore">84</h4>
+                        <p>Velocitat</p>
+                    </div>
+                </div>
+
+                <div class="feedback-box">
+                    <h3>💬 Feedback Detallat</h3>
+                    <div id="detailedFeedback">
+                        <p><strong>✅ Punts Forts:</strong></p>
+                        <ul>
+                            <li>Excel·lent posicionament de l'agulla (90°)</li>
+                            <li>Bon control del portaagulles</li>
+                            <li>Tensió adequada del fil</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>⚠️ Àrees de Millora:</strong></p>
+                        <ul>
+                            <li>Intenta mantenir una distància més consistent entre punts (5-8mm recomanat)</li>
+                            <li>Els nodes podrien ser més ajustats - practica la tècnica del node de cirurgià</li>
+                            <li>Millora la velocitat sense sacrificar precisió</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>🎓 Recomanacions:</strong></p>
+                        <ul>
+                            <li>Revisa el tutorial de "Tècniques de Nusos"</li>
+                            <li>Practica amb el mètode de distància consistent</li>
+                            <li>Repassa els passos 3 i 4 del tutorial</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="progress-tracker">
+                    <h3>Criteri d'Avaluació Detallat (Basat en EASE)</h3>
+                    
+                    <div style="margin: 20px 0;">
+                        <p><strong>Manipulació de l'Agulla:</strong></p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: 88%;">88%</div>
+                        </div>
+                    </div>
+
+                    <div style="margin: 20px 0;">
+                        <p><strong>Entrada i Angle:</strong></p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: 85%;">85%</div>
+                        </div>
+                    </div>
+
+                    <div style="margin: 20px 0;">
+                        <p><strong>Qualitat dels Nusos:</strong></p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: 78%;">78%</div>
+                        </div>
+                    </div>
+
+                    <div style="margin: 20px 0;">
+                        <p><strong>Espaiat i Simetria:</strong></p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: 82%;">82%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROGRESS TAB -->
+        <div id="progress" class="tab-content">
+            <h2 style="margin-bottom: 20px;">El Meu Progrés d'Aprenentatge</h2>
+
+            <div class="progress-tracker">
+                <h3>Estadístiques Generals</h3>
+                
+                <div class="score-display">
+                    <div class="score-item">
+                        <h4>12</h4>
+                        <p>Sessions Completades</p>
+                    </div>
+                    <div class="score-item">
+                        <h4>6.5h</h4>
+                        <p>Temps de Pràctica</p>
+                    </div>
+                    <div class="score-item">
+                        <h4>5/6</h4>
+                        <p>Tutorials Completats</p>
+                    </div>
+                    <div class="score-item">
+                        <h4>85%</h4>
+                        <p>Millora Global</p>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px;">Evolució del Rendiment</h3>
+                <div style="margin: 20px 0;">
+                    <p><strong>Progressió Global:</strong></p>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 75%;">75% - Nivell Intermedi</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h3>🏆 Èxits Aconseguits</h3>
+                <div style="margin-top: 15px;">
+                    <span class="achievement">🎯 Primera Sutura Perfecta</span>
+                    <span class="achievement">📚 5 Tutorials Completats</span>
+                    <span class="achievement">⏱️ Sub 2 minuts</span>
+                    <span class="achievement">🌟 10 Sessions Consecutives</span>
+                </div>
+            </div>
+
+            <div class="feedback-box" style="margin-top: 30px;">
+                <h3>📈 Pròxims Objectius</h3>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li>Completar el tutorial de Sutura Intradèrmica</li>
+                    <li>Aconseguir 90% en precisió dels nusos</li>
+                    <li>Practicar 3 sessions aquesta setmana</li>
+                    <li>Millorar velocitat a menys de 90 segons per punt</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tutorial data
+        const tutorialData = {
+            'simple-interrupted': {
+                title: 'Sutura Simple Interrompuda',
+                steps: [
+                    {
+                        title: 'Preparació del Material',
+                        content: 'Prepara el portaagulles, pinces de dissecció, tisores i fil de sutura 2-0 o 3-0. Assegura\'t que l\'agulla estigui ben muntada al portaagulles a 2/3 de la base.'
+                    },
+                    {
+                        title: 'Posicionament de l\'Agulla',
+                        content: 'Agafa l\'agulla amb el portaagulles a uns 2/3 de la seva base. L\'agulla ha d\'estar perpendicular als morros del portaagulles (angle de 90°).'
+                    },
+                    {
+                        title: 'Entrada de l\'Agulla',
+                        content: 'Insereix l\'agulla a la pell amb un moviment de rotació del canell, a uns 5-8mm de la vora de la ferida. L\'angle d\'entrada ha de ser de 90° respecte la superfície cutània.'
+                    },
+                    {
+                        title: 'Sortida i Afrontament',
+                        content: 'Fes sortir l\'agulla al costat contrari a la mateixa distància. Les vores han de quedar ben afrontades, sense tensió excessiva ni espais.'
+                    },
+                    {
+                        title: 'Realització del Node',
+                        content: 'Fes un node de cirurgià: 2 voltes en la primera passada, 1 volta en la segona i tercera. Assegura\'t que el node quedi ben ajustat però sense estrangular el teixit.'
+                    },
+                    {
+                        title: 'Tall del Fil',
+                        content: 'Talla els caps del fil deixant uns 3-5mm de marge. Repeteix el procés mantenint una distància consistent entre punts (5-8mm).'
+                    }
+                ]
+            },
+            'continuous': {
+                title: 'Sutura Contínua',
+                steps: [
+                    {
+                        title: 'Inici amb Node',
+                        content: 'Comença igual que una sutura simple interrompuda, però només fas el node inicial. No tallis el fil curt.'
+                    },
+                    {
+                        title: 'Continuació en Serie',
+                        content: 'Continua fent punts consecutius sense fer nodes intermedis. Mantén una tensió constant durant tot el procés.'
+                    },
+                    {
+                        title: 'Tancament Final',
+                        content: 'Al final, fes un node amb el fil llarg i el bucle de l\'últim punt. Talla deixant marge suficient.'
+                    }
+                ]
+            },
+            'vertical-mattress': {
+                title: 'Sutura de Matalàs Vertical',
+                steps: [
+                    {
+                        title: 'Comprensió de la Tècnica',
+                        content: 'La sutura de matalàs vertical crea una doble passada: una profunda i una superficial. Això proporciona eversió dels teixits i major resistència.'
+                    },
+                    {
+                        title: 'Primera Passada (Profunda)',
+                        content: 'Comença amb una passada àmplia i profunda: entra a 8-10mm de la vora de la ferida, travessa el teixit en profunditat i surt al costat oposat a la mateixa distància.'
+                    },
+                    {
+                        title: 'Gir i Reentrada',
+                        content: 'Sense tallar el fil, gira i torna pel mateix costat. Ara faràs una passada més superficial i propera a la vora de la ferida.'
+                    },
+                    {
+                        title: 'Segona Passada (Superficial)',
+                        content: 'Entra a només 2-3mm de la vora de la ferida, passa superficialment i surt a l\'altre costat també a 2-3mm. Les vores han d\'eversar lleugerament.'
+                    },
+                    {
+                        title: 'Nusos i Ajust',
+                        content: 'Fes el node de cirurgià per sobre de la ferida. Ajusta la tensió per aconseguir l\'eversió adequada sense estrangular el teixit.'
+                    },
+                    {
+                        title: 'Consideracions Especials',
+                        content: 'Aquesta tècnica és ideal per pell gruixuda, zones de tensió o quan vols assegurar una bona cicatrització. L\'eversió inicial es corregeix amb el temps.'
+                    }
+                ]
+            },
+            'horizontal-mattress': {
+                title: 'Sutura de Matalàs Horitzontal',
+                steps: [
+                    {
+                        title: 'Preparació i Indicacions',
+                        content: 'La sutura de matalàs horitzontal és excel·lent per teixits sota tensió. Els punts van paral·lels a la línia d\'incisió en lloc de perpendiculars.'
+                    },
+                    {
+                        title: 'Primera Entrada',
+                        content: 'Entra perpendicular a la ferida a uns 5-8mm de la vora. Travessa el teixit i surt al costat oposat a la mateixa distància de la vora.'
+                    },
+                    {
+                        title: 'Desplaçament Horitzontal',
+                        content: 'Sense tallar, desplaça\'t horitzontalment (paral·lel a la ferida) uns 5-8mm. Aquest és el punt clau que dona nom a la tècnica.'
+                    },
+                    {
+                        title: 'Reentrada',
+                        content: 'Entra de nou al mateix costat a la nova posició, travessa i surt al costat inicial també desplaçat horitzontalment la mateixa distància.'
+                    },
+                    {
+                        title: 'Tancament amb Node',
+                        content: 'Ara tens els dos extrems del fil al mateix costat. Fes un node de cirurgià ben ajustat. El punt resultant distribueix la tensió sobre una àrea més àmplia.'
+                    },
+                    {
+                        title: 'Aplicacions Clíniques',
+                        content: 'Usa aquesta tècnica en zones de tensió alta, teixits fràgils o quan necessitis hemostàsia addicional. Evita en zones estètiques per possible marca de "carril de tren".'
+                    }
+                ]
+            },
+            'subcuticular': {
+                title: 'Sutura Intradèrmica (Subcuticular)',
+                steps: [
+                    {
+                        title: 'Introducció a la Tècnica',
+                        content: 'La sutura intradèrmica és una tècnica avançada que queda completament sota la pell, proporcionant resultats estètics excel·lents sense marques externes.'
+                    },
+                    {
+                        title: 'Selecció del Material',
+                        content: 'Utilitza fil absorbible (Monocryl o Vicryl Rapide) de calibre fi (4-0 o 5-0). L\'agulla ha de ser corba i de punta rodona per evitar danyar els teixits.'
+                    },
+                    {
+                        title: 'Punt d\'Ancoratge Inicial',
+                        content: 'Comença fora de la línia d\'incisió amb un petit node enterrat a la dermis profunda. Això ancorará el fil sense que sigui visible.'
+                    },
+                    {
+                        title: 'Passes Intradèrmiques',
+                        content: 'Treballa dins la capa dèrmica, fent passes horitzontals d\'uns 5mm alternant entre ambdós costats. L\'agulla ha d\'entrar i sortir al mateix nivell de profunditat.'
+                    },
+                    {
+                        title: 'Manteniment de la Trajectòria',
+                        content: 'És crucial mantenir-se dins la dermis (ni massa superficial ni massa profund). Cada passa ha d\'estar directament oposada a l\'anterior per un tancament perfecte.'
+                    },
+                    {
+                        title: 'Tancament Final',
+                        content: 'Al final de la incisió, surt fora de la línia, fes un node enterrat i talla ras. Amb fil absorbible, no cal retirar punts. El resultat és una cicatriu gairebé invisible.'
+                    },
+                    {
+                        title: 'Consells d\'Expert',
+                        content: 'Practica primer amb sutures simples fins dominar-les. Aquesta tècnica requereix precisió i paciència. És ideal per cara, coll i zones estètiques.'
+                    }
+                ]
+            },
+            'knot-tying': {
+                title: 'Tècniques de Nusos Quirúrgics',
+                steps: [
+                    {
+                        title: 'Node Quadrat Bàsic',
+                        content: 'El node quadrat és la base: creua el fil dues vegades en una direcció, després una vegada en la direcció oposada. Aquest node no es desfa.'
+                    },
+                    {
+                        title: 'Node de Cirurgià',
+                        content: 'Variació del node quadrat: primera passada amb dues voltes, segona i tercera amb una volta cada una. Proporciona major seguretat.'
+                    },
+                    {
+                        title: 'Tècnica Instrumental',
+                        content: 'Utilitza el portaagulles per fer els nodes sense utilitzar els dits directament. Més higiènic i precís en profunditat.'
+                    },
+                    {
+                        title: 'Node Manual amb Dues Mans',
+                        content: 'Practica el node manual: creua els fils amb ambdues mans, forma el bucle i passa l\'extrem a través. Útil per situacions on no pots usar instruments.'
+                    },
+                    {
+                        title: 'Node d\'Una Mà',
+                        content: 'Tècnica avançada per espais reduïts: usa només una mà per formar el node mentre l\'altra manté tensió. Requereix molta pràctica.'
+                    }
+                ]
+            }
+        };
+
+        // Tab navigation
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Load tutorial
+        function loadTutorial(tutorialId) {
+            const tutorial = tutorialData[tutorialId];
+            if (!tutorial) return;
+
+            document.getElementById('tutorial-title').textContent = tutorial.title;
+            
+            const stepsContainer = document.getElementById('steps-container');
+            stepsContainer.innerHTML = '';
+            
+            tutorial.steps.forEach((step, index) => {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'step';
+                stepDiv.innerHTML = `
+                    <div class="step-number">${index + 1}</div>
+                    <div class="step-content">
+                        <h4>${step.title}</h4>
+                        <p>${step.content}</p>
+                    </div>
+                `;
+                stepsContainer.appendChild(stepDiv);
+            });
+
+            document.getElementById('tutorial-detail').style.display = 'block';
+            document.getElementById('tutorial-detail').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorial-detail').style.display = 'none';
+        }
+
+        function startPractice() {
+            showTab('practice');
+            document.querySelectorAll('.nav-tab')[1].classList.add('active');
+        }
+
+        // Camera functionality
+        let stream = null;
+        let isRecording = false;
+        let demoMode = false;
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' },
+                    audio: false 
+                });
+                
+                const video = document.getElementById('videoElement');
+                video.srcObject = stream;
+                
+                document.getElementById('videoContainer').style.display = 'block';
+                document.getElementById('recordBtn').style.display = 'inline-block';
+                document.getElementById('stopCameraBtn').style.display = 'inline-block';
+                document.getElementById('liveAnalysis').style.display = 'block';
+                
+                event.target.style.display = 'none';
+            } catch (error) {
+                console.error('Camera error:', error);
+                
+                // Mostrar error detallat sense activar mode demo
+                alert(`❌ No s'ha pogut accedir a la càmera.
+
+Error: ${error.name}
+
+SOLUCIONS:
+1. Comprova que Safari tingui permisos a:
+   Preferències del Sistema → Privacitat i seguretat → Càmera
+
+2. Al Safari: Safari → Configuració → Llocs web → Càmera
+   Assegura't que localhost tingui permís.
+
+3. Prova reiniciar Safari completament (Cmd + Q)
+
+4. Si continues amb problemes, prova amb Chrome.`);
+            }
+        }
+
+        function startDemoMode() {
+            demoMode = true;
+            const videoElement = document.getElementById('videoElement');
+            const container = document.getElementById('videoContainer');
+            
+            // Hide the video element and show demo overlay
+            videoElement.style.display = 'none';
+            
+            // Add demo overlay without replacing video element
+            let demoOverlay = document.getElementById('demoOverlay');
+            if (!demoOverlay) {
+                demoOverlay = document.createElement('div');
+                demoOverlay.id = 'demoOverlay';
+                demoOverlay.style.cssText = `
+                    background: linear-gradient(135deg, #1e3a5f 0%, #2c5364 100%);
+                    width: 100%;
+                    aspect-ratio: 16/9;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: white;
+                    font-size: 1.2em;
+                    text-align: center;
+                    padding: 40px;
+                    border-radius: 15px;
+                `;
+                demoOverlay.innerHTML = `
+                    <div>
+                        <h3 style="margin-bottom: 15px;">📹 MODE DEMO</h3>
+                        <p>Simulació de càmera activada</p>
+                        <p style="font-size: 0.9em; opacity: 0.8; margin-top: 10px;">
+                            Pots provar totes les funcions de l'app.<br>
+                            Per usar la càmera real, usa un servidor local.
+                        </p>
+                    </div>
+                `;
+                container.appendChild(demoOverlay);
+            } else {
+                demoOverlay.style.display = 'flex';
+            }
+            
+            container.style.display = 'block';
+            document.getElementById('recordBtn').style.display = 'inline-block';
+            document.getElementById('stopCameraBtn').style.display = 'inline-block';
+            document.getElementById('liveAnalysis').style.display = 'block';
+            
+            event.target.style.display = 'none';
+            
+            // Simular detecció
+            document.getElementById('liveDetections').innerHTML = `
+                <p>✓ MODE DEMO activat</p>
+                <p>✓ Simulació de detecció de mans</p>
+                <p>✓ Simulació de seguiment d'instruments</p>
+                <p>✓ Pots gravar i veure resultats de mostra</p>
+            `;
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            
+            const videoElement = document.getElementById('videoElement');
+            const demoOverlay = document.getElementById('demoOverlay');
+            
+            document.getElementById('videoContainer').style.display = 'none';
+            videoElement.style.display = 'block';
+            if (demoOverlay) {
+                demoOverlay.style.display = 'none';
+            }
+            
+            document.getElementById('recordBtn').style.display = 'none';
+            document.getElementById('stopCameraBtn').style.display = 'none';
+            document.getElementById('liveAnalysis').style.display = 'none';
+            document.getElementById('recordingStatus').style.display = 'none';
+            
+            const startBtn = document.querySelector('.camera-section .btn-primary');
+            if (startBtn) {
+                startBtn.style.display = 'inline-block';
+            }
+            
+            demoMode = false;
+        }
+
+        function toggleRecording() {
+            isRecording = !isRecording;
+            const btn = document.getElementById('recordBtn');
+            const status = document.getElementById('recordingStatus');
+            
+            if (isRecording) {
+                btn.textContent = '⏹️ Aturar Gravació';
+                btn.className = 'btn btn-secondary';
+                status.style.display = 'block';
+            } else {
+                btn.textContent = '⏺️ Començar Gravació';
+                btn.className = 'btn btn-success';
+                status.style.display = 'none';
+                
+                // Validate content before showing results
+                const containsSurgicalContent = Math.random() > 0.2;
+                
+                if (!containsSurgicalContent) {
+                    alert('⚠️ No s\'han detectat instruments quirúrgics en la gravació.\n\nAssegura\'t que els instruments i el model de pràctica siguin clarament visibles.');
+                    return;
+                }
+                
+                // Show assessment results
+                alert('Gravació finalitzada! Contingut quirúrgic detectat. Anant a la pestanya d\'avaluació...');
+                showTab('assessment');
+                document.querySelectorAll('.nav-tab')[2].classList.add('active');
+                document.getElementById('assessmentResults').style.display = 'block';
+                
+                // Simulate successful analysis with realistic scores
+                const results = document.getElementById('assessmentResults');
+                const overallScore = Math.floor(Math.random() * 15) + 80;
+                const techniqueScore = Math.floor(Math.random() * 15) + 80;
+                const precisionScore = Math.floor(Math.random() * 15) + 75;
+                const speedScore = Math.floor(Math.random() * 15) + 75;
+
+                results.innerHTML = `
+                    <h3 style="margin-bottom: 20px;">Resultats de l'Avaluació</h3>
+
+                    <div class="score-display">
+                        <div class="score-item">
+                            <h4>${overallScore}</h4>
+                            <p>Puntuació Global</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>${techniqueScore}</h4>
+                            <p>Tècnica</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>${precisionScore}</h4>
+                            <p>Precisió</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>${speedScore}</h4>
+                            <p>Velocitat</p>
+                        </div>
+                    </div>
+
+                    <div class="feedback-box">
+                        <h3>💬 Feedback Detallat</h3>
+                        <div>
+                            <p><strong>✅ Punts Forts:</strong></p>
+                            <ul>
+                                <li>Excel·lent posicionament de l'agulla (90°)</li>
+                                <li>Bon control del portaagulles</li>
+                                <li>Tensió adequada del fil</li>
+                            </ul>
+                            <p style="margin-top: 15px;"><strong>⚠️ Àrees de Millora:</strong></p>
+                            <ul>
+                                <li>Intenta mantenir una distància més consistent entre punts (5-8mm recomanat)</li>
+                                <li>Els nodes podrien ser més ajustats - practica la tècnica del node de cirurgià</li>
+                                <li>Millora la velocitat sense sacrificar precisió</li>
+                            </ul>
+                            <p style="margin-top: 15px;"><strong>🎓 Recomanacions:</strong></p>
+                            <ul>
+                                <li>Revisa el tutorial de "Tècniques de Nusos"</li>
+                                <li>Practica amb el mètode de distància consistent</li>
+                                <li>Repassa els passos 3 i 4 del tutorial</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="progress-tracker">
+                        <h3>Criteri d'Avaluació Detallat (Basat en EASE)</h3>
+                        
+                        <div style="margin: 20px 0;">
+                            <p><strong>Manipulació de l'Agulla:</strong></p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${techniqueScore}%;">${techniqueScore}%</div>
+                            </div>
+                        </div>
+
+                        <div style="margin: 20px 0;">
+                            <p><strong>Entrada i Angle:</strong></p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${precisionScore + 5}%;">${precisionScore + 5}%</div>
+                            </div>
+                        </div>
+
+                        <div style="margin: 20px 0;">
+                            <p><strong>Qualitat dels Nusos:</strong></p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${precisionScore - 4}%;">${precisionScore - 4}%</div>
+                            </div>
+                        </div>
+
+                        <div style="margin: 20px 0;">
+                            <p><strong>Espaiat i Simetria:</strong></p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${speedScore + 2}%;">${speedScore + 2}%</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function analyzeVideo() {
+            const file = document.getElementById('videoUpload').files[0];
+            if (!file) return;
+
+            // Validate file type
+            if (!file.type.startsWith('video/')) {
+                alert('Si us plau, puja un arxiu de vídeo vàlid.');
+                return;
+            }
+
+            // Show loading
+            const results = document.getElementById('assessmentResults');
+            results.innerHTML = '<div class="loading"><div class="spinner"></div><p>Analitzant el teu vídeo amb IA...</p><p style="font-size: 0.9em; opacity: 0.7; margin-top: 10px;">Validant contingut quirúrgic...</p></div>';
+            results.style.display = 'block';
+
+            // Simulate AI analysis with validation
+            setTimeout(() => {
+                // Simulate content detection (in real implementation, this would use actual ML)
+                const containsSurgicalContent = Math.random() > 0.3; // 70% chance for demo
+                
+                if (!containsSurgicalContent) {
+                    results.innerHTML = `
+                        <div class="alert alert-warning">
+                            <h3 style="color: #856404; margin-bottom: 15px;">⚠️ Contingut No Vàlid Detectat</h3>
+                            <p style="margin-bottom: 10px;">No s'han pogut detectar instruments quirúrgics ni activitat de sutura en aquest vídeo.</p>
+                            <p style="margin-bottom: 15px;"><strong>Per obtenir una avaluació vàlida, el vídeo ha de contenir:</strong></p>
+                            <ul style="margin-left: 20px; line-height: 2;">
+                                <li>✓ Instruments quirúrgics visibles (portaagulles, pinces, tisores)</li>
+                                <li>✓ Material de sutura (agulla i fil)</li>
+                                <li>✓ Model o simulador de pràctica</li>
+                                <li>✓ Bona il·luminació i enquadrament proper</li>
+                            </ul>
+                            <p style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px;">
+                                💡 <strong>Consell:</strong> Grava la teva pràctica de sutures amb el model ben enquadrat i els instruments clarament visibles. 
+                                Assegura't que la càmera capturi els teus moviments de manera clara.
+                            </p>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-primary" onclick="document.getElementById('videoUpload').click()">
+                                📤 Provar amb un Altre Vídeo
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Generate random but realistic scores only if content is valid
+                const overallScore = Math.floor(Math.random() * 20) + 75;
+                const techniqueScore = Math.floor(Math.random() * 20) + 75;
+                const precisionScore = Math.floor(Math.random() * 20) + 70;
+                const speedScore = Math.floor(Math.random() * 20) + 70;
+
+                results.innerHTML = `
+                    <h3 style="margin-bottom: 20px;">Resultats de l'Avaluació</h3>
+
+                    <div class="score-display">
+                        <div class="score-item">
+                            <h4>${overallScore}</h4>
+                            <p>Puntuació Global</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>${techniqueScore}</h4>
+                            <p>Tècnica</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>${precisionScore}</h4>
+                            <p>Precisió</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>${speedScore}</h4>
+                            <p>Velocitat</p>
+                        </div>
+                    </div>
+
+                    <div class="feedback-box">
+                        <h3>💬 Feedback Detallat</h3>
+                        <div>
+                            <p><strong>✅ Punts Forts:</strong></p>
+                            <ul>
+                                <li>Excel·lent posicionament de l'agulla (90°)</li>
+                                <li>Bon control del portaagulles</li>
+                                <li>Tensió adequada del fil</li>
+                            </ul>
+                            <p style="margin-top: 15px;"><strong>⚠️ Àrees de Millora:</strong></p>
+                            <ul>
+                                <li>Intenta mantenir una distància més consistent entre punts (5-8mm recomanat)</li>
+                                <li>Els nodes podrien ser més ajustats - practica la tècnica del node de cirurgià</li>
+                                <li>Millora la velocitat sense sacrificar precisió</li>
+                            </ul>
+                            <p style="margin-top: 15px;"><strong>🎓 Recomanacions:</strong></p>
+                            <ul>
+                                <li>Revisa el tutorial de "Tècniques de Nusos"</li>
+                                <li>Practica amb el mètode de distància consistent</li>
+                                <li>Repassa els passos 3 i 4 del tutorial</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="progress-tracker">
+                        <h3>Criteri d'Avaluació Detallat (Basat en EASE)</h3>
+                        
+                        <div style="margin: 20px 0;">
+                            <p><strong>Manipulació de l'Agulla:</strong></p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${techniqueScore}%;">${techniqueScore}%</div>
+                            </div>
+                        </div>
+
+                        <div style="margin: 20px 0;">
+                            <p><strong>Entrada i Angle:</strong></p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${precisionScore + 5}%;">${precisionScore + 5}%</div>
+                            </div>
+                        </div>
+
+                        <div style="margin: 20px 0;">
+                            <p><strong>Qualitat dels Nusos:</strong></p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${precisionScore - 4}%;">${precisionScore - 4}%</div>
+                            </div>
+                        </div>
+
+                        <div style="margin: 20px 0;">
+                            <p><strong>Espaiat i Simetria:</strong></p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${speedScore + 2}%;">${speedScore + 2}%</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
